@@ -19,7 +19,7 @@
 
 typedef enum { IF_PC = 0, IF_SHUGART = 1, IF_AMIGA = 2 } iface_t;
 typedef enum { PINF_NC = 0, PINF_CHG, PINF_RDY, PINF_DENS_IN } pinfunc_t;
-typedef enum { SEL_S0 = 0, SEL_S1 = 1, SEL_S2 = 2, SEL_ANY = 3 } selmode_t;
+typedef enum { SEL_S0 = 0, SEL_S1 = 1, SEL_S2 = 2, SEL_S3 = 3, SEL_ANY = 4 } selmode_t;
 
 typedef struct {
     iface_t   iface;
@@ -27,6 +27,7 @@ typedef struct {
     pinfunc_t pin2, pin34;
     bool      index_needs_motor;
     bool      write_protect;      // global (DEANFLUX.CFG); see also drive.file_ro
+    bool      from_jumpers;       // interface/select set by J7, not by the file
 } floppy_cfg_t;
 
 // ---- cylinder cache shared with core 0 (image.c fills it)

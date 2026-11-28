@@ -25,6 +25,7 @@
 
 static FIL file;
 static bool open_;
+static int vol_ = -1;                   // FatFs volume of the open image (0 USB, 1 SD)
 static char name_[80];
 static char desc_[24];
 static uint32_t bytes_per_cyl;
@@ -32,6 +33,7 @@ static uint32_t flush_errors, load_errors, lost_cyls;
 static uint32_t retry_after_ms;
 
 bool image_is_inserted(void) { return open_; }
+int image_volume(void) { return open_ ? vol_ : -1; }
 const char *image_name(void) { return open_ ? name_ : ""; }
 const char *image_desc(void) { return open_ ? desc_ : ""; }
 uint32_t image_flush_errors(void) { return flush_errors; }
@@ -75,6 +77,8 @@ static bool flush_all(void) {
     for (int i = 0; i < CACHE_SLOTS; i++) ok &= flush_slot(i);
     return ok;
 }
+
+bool image_flush(void) { return !open_ || flush_all(); }
 
 bool image_has_dirty(void) {
     for (int i = 0; i < CACHE_SLOTS; i++)
@@ -128,6 +132,7 @@ bool image_insert(const char *path) {
     bool ro = (fi.fattrib & AM_RDO) != 0;
     if (f_open(&file, path, FA_READ | (ro ? 0 : FA_WRITE)) != FR_OK) return false;
     open_ = true;
+    vol_ = path[0] >= '0' && path[0] <= '9' && path[1] == ':' ? path[0] - '0' : 0;
     const char *base = strrchr(path, '/');
     strncpy(name_, base ? base + 1 : path, sizeof name_ - 1);
     name_[sizeof name_ - 1] = 0;

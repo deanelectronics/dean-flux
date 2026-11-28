@@ -10,6 +10,8 @@ bool        image_eject(void);                // false if unsaved data could not
 void        image_media_lost(void);           // USB stick vanished: drop the image
 void        image_poll(void);                 // load requested cylinders, flush writes
 bool        image_is_inserted(void);
+int         image_volume(void);               // 0 = USB, 1 = SD, -1 = none
+bool        image_flush(void);                // write back now; false on error
 const char *image_name(void);
 const char *image_desc(void);                 // e.g. "IBM 720K", "Amiga 880K RO"
 bool        image_has_dirty(void);

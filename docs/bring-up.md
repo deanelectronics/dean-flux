@@ -28,8 +28,11 @@ Work through the steps in order and note the results (and any rework) in an issu
 
 * SWD on J5 (SWCLK, GND, SWDIO). Check that `openocd -f interface/cmsis-dap.cfg -f target/rp2350.cfg`
   sees the chip, then flash `deanflux.elf`.
-* The OLED shows `DEANFLUX DF1 v0.3`, `Insert USB stick` and the +5 V reading.
+* The OLED shows `DEANFLUX DF1 v0.4`, `Insert USB stick` and the +5 V reading.
 * Debug UART: TX/RX test pads (GPIO20/21, UART1, 3.3 V). It is not enabled in v0.2.
+* Jumpers: with none fitted the idle screen shows `PC DS1 cfg`. Fit M1 + M0 and it must change
+  to `Amiga DF0 jmp` within half a second; add D0 for `Amiga DF1 jmp`. Check that the jumpers
+  can be set through the rear opening with the lid on.
 * The display shows `No PSRAM: basic fmt` (U9 not fitted) or `PSRAM 8MB: adv. fmt` (U9
   fitted and tested). `PSRAM TEST FAILED` means U9 answered but failed the memory test.
 * Turn the encoder: the image list must move one entry per click. If it moves the wrong way,
@@ -37,10 +40,20 @@ Work through the steps in order and note the results (and any rework) in an issu
 
 ## 4. USB
 
-* Insert a FAT32 stick with a few images: the list appears; long-press ejects.
+* Insert a FAT32 stick with a few images: the list appears; hold -> menu -> Eject disk ejects.
 * Pull the stick while an image is inserted (no writes): the display shows "Insert USB stick".
 * Short VBUS through a current-limited load: `USB OVERCURRENT!`, port switched off, retried
   after 5 s.
+
+## 4b. microSD
+
+* Without a card: probing every 3 s must not disturb anything (SD_VDD stays off between tries).
+* Insert a FAT32 or exFAT card with images, no USB stick: `Source: SD card`, the list shows the
+  card's images. Info shows the card size.
+* Plug in a USB stick: `Source: USB stick`; an image inserted from the card is saved and ejected.
+  Menu -> Browse SD card switches back.
+* Menu -> Copy to SD card: copy one image, then `[All images]`; existing files are skipped.
+  Compare a copied file with the original on a PC.
 
 ## 5. Bus electrical checks (signal generator / scope, no host)
 
@@ -58,6 +71,8 @@ Work through the steps in order and note the results (and any rework) in an issu
 2. Start with Amiga DD (`interface = amiga`, `select = s0`) or PC 720K (`pc`, `s1`).
 3. Read whole disks repeatedly, seek back and forth, change images while the host is running
    (DSKCHG).
+4. Amiga: set DF1 with the jumpers and check that `info` lists DF1:; insert an HD ADF and
+   check that it is detected as HD (requires an HD-capable Kickstart).
 4. Then PC 1.44M and other profiles.
 
 ## 7. Writing (on copies of images)
@@ -65,7 +80,7 @@ Work through the steps in order and note the results (and any rework) in an issu
 1. `write-protect = no`; write single files, then format a disk.
 2. Compare the image on the stick before and after: only the intended sectors may change.
 3. Eject, pull the stick and re-read on a PC.
-4. Pull the stick during a write: the display must report `USB REMOVED: DATA LOST`.
+4. Pull the stick during a write: the display must report `SOURCE LOST: DATA LOST`.
 
 ## 8. Endurance
 

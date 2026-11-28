@@ -57,7 +57,7 @@ limitation, **open** = deliberately left for later, **no change** = reviewed and
 | FW14 | sector prediction | fixed | position now taken at the PIO output (FIFO lead removed - it was ~288 cells, enough to pick the wrong sector) |
 | FW15 | ID validation | fixed | IBM: ID CRC + C/H/N must match; Amiga: format byte, track, sector range, header and data checksums; deleted marks rejected. Negative tests added |
 | FW16 | RDY/RDATA/INDEX gating | partly | RDATA gated by selected + inserted; no spin-up delay (not needed by known hosts) |
-| FW17 | select lines / pin 2 | partly | PC/Shugart/Amiga mapping reviewed (S1 + motor on pin 16 is correct for both cable positions); config changes now re-evaluate select/motor at once. Pin 6 (DS3) not wired |
+| FW17 | select lines / pin 2 | partly | PC/Shugart/Amiga mapping reviewed (S1 + motor on pin 16 is correct for both cable positions); config changes now re-evaluate select/motor at once. Pin 6 (DS3) is now wired (GPIO22) and the drive can also be set with the J7 jumpers |
 | FW18 | Amiga HD timing | fixed | 150 rpm with 2 µs cells (400 ms/rev); drive ID still missing (documented) |
 | FW19 | formatting claims | fixed (docs) | README/compatibility describe exactly what formatting supports |
 | FW20 | geometry detection | partly | 64-bit size check, files > 4 MiB rejected, formats documented; no BPB check |

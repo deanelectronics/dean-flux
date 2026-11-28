@@ -27,7 +27,12 @@ generators they come from, firmware, a 3D-printable enclosure and JLCPCB manufac
 * RP2354B: core 1 runs the floppy bus (RDATA from PIO + DMA, write capture with a ~14 ns
   PIO timer and a digital PLL), core 0 runs USB, the image cache and the front panel
 * Disk images on a USB stick (FAT/exFAT, TinyUSB mass-storage host + FatFs)
-* 0.91" SSD1306 OLED and a **PCB-mounted rotary encoder with push button** in the front panel
+* Image sources: USB stick, or the internal **microSD card** (hinged, latching socket) as a
+  permanent image library; copy from USB to SD from the menu
+* 0.91" SSD1306 OLED and a **PCB-mounted rotary encoder with push button** in the front panel;
+  simple menu: turn = move, push = OK, hold = menu/back
+* **Drive-select jumpers** at the rear: machine (config file / PC / Shugart / Amiga) and
+  drive DS0–DS3; Amiga drive ID for DF0–DF3 and HD detection
 * Bus inputs through SN74LVC14A Schmitt triggers (5 V tolerant), open-drain outputs with
   BSS138K MOSFETs (2.5 &Omega; guaranteed at 1.8 V gate), 2.2 k&Omega; termination that can be
   disconnected with a solder jumper
@@ -71,6 +76,8 @@ dean-flux/
 | Bus outputs | 6 × BSS138K open drain, 4.7 k&Omega; gate pull-downs | C255592 |
 | USB host | Molex 67643 USB-A, AP2171 1 A switch, USBLC6-2SC6 ESD, 144 µF bulk | C2798029 |
 | Front panel | Bourns PEC09-2320F-S0015 encoder with switch (on the PCB), 1×4 OLED header | C22402590 |
+| microSD | Molex 47219-2001 hinged socket, AO3401A card power switch | C164170, C15127 |
+| Drive select | 2×4 right-angle header at the rear edge (J7) | C492432 |
 | Floppy bus | 2×17 right-angle box header | C79866 |
 | Optional | APS6404L-3SQN-SN 8 MB PSRAM (SOP-8), **not fitted**; QMI CS1 = GPIO47; detected automatically | C3028887 |
 
@@ -84,7 +91,11 @@ Freerouting. Full ERC/DRC (`--severity-all`, schematic parity) report **0 violat
 | GPIO | Signal | Bus pin | | GPIO | Signal |
 |---|---|---|---|---|---|
 | 4 | PIN2 in (DENSEL) | 2 | | 0 / 1 | USB VBUS enable / overcurrent flag |
-| 5 | PIN2 out (DSKCHG) | 2 | | 20 / 21 | debug UART1 TX / RX (test pads) |
+| 5 | PIN2 out (DSKCHG) | 2 | | 2 / 3 / 20 / 21 | jumpers D0 / D1 / M0 / M1 (J7) |
+| 22 | SEL3 (DS3) | 6 | | 24 / 25 | debug UART1 TX / RX (test pads) |
+| | | | | 26 / 27 / 28 | SD CLK / CMD / DAT0 (SPI1) |
+| | | | | 29 / 30 / 31 | SD DAT1 / DAT2 / DAT3 (CS) |
+| | | | | 32 | SD card power (active low) |
 | 6 | INDEX | 8 | | 34 / 35 | OLED SDA / SCL (I2C1) |
 | 7 / 8 / 9 | SEL0 / SEL1 / SEL2 | 10 / 12 / 14 | | 36 / 37 / 38 | encoder A / B / push |
 | 10 | MOTOR | 16 | | 39 | activity LED |
@@ -103,19 +114,62 @@ WGATE, STEP, INDEX, TX, RX.
 
 ## Using it
 
-* **Turn** the knob to browse the images in the root of the USB stick, **press** to insert,
-  **hold > 1 s** to eject. Unsaved writes are flushed before an eject; if that fails the
-  image stays inserted and the display shows `SAVE FAILED`.
-* The display shows track/head, select/motor/write activity and error states
-  (`READ ERROR`, `SAVE FAILED`, `USB REMOVED: DATA LOST`, `USB OVERCURRENT!`).
-* Configuration: copy [`firmware/DEANFLUX.CFG.example`](firmware/DEANFLUX.CFG.example) to
-  the stick as `DEANFLUX.CFG` (a `GOTEK.CFG` with the same syntax is read if it is missing).
+### Image sources
+
+* **USB stick first**: when a USB stick is plugged in, its images are used.
+* **SD card otherwise**: without a USB stick DeanFlux runs from the internal microSD card
+  (hinged socket inside the enclosure) - a permanent image library that works without any stick.
+* With both present, the menu can switch to the other one (**Browse SD card** /
+  **Browse USB stick**) and copy images from the stick to the card (**Copy to SD card**).
+* Both FAT32 and exFAT work; images must be in the root directory.
+
+### Front panel - one rule everywhere: TURN = move, PUSH = OK, HOLD (1 s) = menu / back
+
+| Screen | Turn | Push | Hold |
+|---|---|---|---|
+| Home | open the image list | open the image list | menu |
+| Image list | select image | insert it | menu |
+| Menu | select item | run it | back to home |
+
+Menu items (only shown when they apply): **Eject disk**, **Browse SD card** / **Browse USB
+stick**, **Copy to SD card** (one image or `[All images]`; files already on the card are
+never overwritten), **Info** (firmware, drive mode, SD card size, PSRAM), **Back**.
+Unsaved writes are flushed before an eject; if that fails the image stays inserted and the
+display shows `SAVE FAILED`. Other states: `READ ERROR`, `SOURCE LOST: DATA LOST`,
+`USB OVERCURRENT!`. The list returns to the home screen after 10 s without input.
+
+### Drive select jumpers (J7, rear)
+
+The 2x4 jumper block next to the power connector reaches through the rear of the
+enclosure, so it can be set with the drive installed - like on a real floppy drive.
+A fitted jumper is a **1**.
+
+| M1 M0 | Machine | | D1 D0 | Drive (select line) |
+|---|---|---|---|---|
+| – – | use `DEANFLUX.CFG` (default PC, DS1) | | – – | 0: DS0 / DF0 (pin 10) |
+| – ● | PC | | – ● | 1: DS1 / DF1 (pin 12) |
+| ● – | Shugart (Atari ST, CPC, synths, ...) | | ● – | 2: DS2 / DF2 (pin 14) |
+| ● ● | Amiga (motor latch, /RDY, drive ID) | | ● ● | 3: DS3 / DF3 (pin 6) |
+
+Typical settings: **PC** = M0 + D0 (DS1, for both cable positions of a twisted cable);
+**Amiga DF0** = M1 + M0, no drive jumpers; **Amiga DF1** = M1 + M0 + D0; **Atari ST
+drive A** = M1. When the machine is set by jumpers, `interface`, `select`, `pin2` and
+`pin34` in `DEANFLUX.CFG` are ignored (`write-protect` and `index-needs-motor` still
+apply). The display shows where the setting comes from, e.g. `Amiga DF0 jmp` or
+`PC DS1 cfg`. In Amiga mode DeanFlux answers the Amiga drive-ID query (DD, or HD while an
+HD ADF is inserted), so DF1–DF3 are recognised and HD disks are detected as HD.
+
+### Configuration file
+
+Copy [`firmware/DEANFLUX.CFG.example`](firmware/DEANFLUX.CFG.example) to the root of the
+source as `DEANFLUX.CFG` (a `GOTEK.CFG` with the same syntax is read if it is missing). It is
+read from the active source (USB stick or SD card).
 
 | Host | `interface` | `select` |
 |---|---|---|
 | IBM PC, twisted cable (drive A) or drive B on a straight connector | `pc` | `s1` |
 | Atari ST and other Shugart hosts | `shugart` | `s0` |
-| Amiga DF0 | `amiga` | `s0` |
+| Amiga DF0 / DF1 | `amiga` | `s0` / `s1` |
 
 Supported images and known limitations are listed in
 [docs/compatibility.md](docs/compatibility.md).
@@ -136,6 +190,7 @@ the PSRAM format gate):
 ```sh
 cc -O2 -Wall -Wextra -Ifirmware/src firmware/test/test_mfm.c firmware/src/mfm.c -o test_mfm && ./test_mfm
 cc -Wall -Ifirmware/src firmware/test/test_formats.c firmware/src/formats.c -o test_formats && ./test_formats
+cc -Wall -Wextra -Ifirmware/src firmware/test/test_logic.c -o test_logic && ./test_logic
 ```
 
 ### Optional PSRAM (U9)
@@ -193,7 +248,7 @@ JLCPCB parts database from <https://cdfer.github.io/jlcpcb-parts-database/> for 
    JLC's preview is the final word.
 4. `stock.txt` lists library type and stock at export time. L1 (AOTA-B201610S) and the
    encoder SW3 had low but sufficient stock for a 5-board run - check before ordering.
-5. Through-hole parts (J1, J2, J3, J5, J6, SW3) can be assembled by JLC or soldered by hand
+5. Through-hole parts (J1, J2, J3, J5, J6, J7, SW3) can be assembled by JLC or soldered by hand
    (Bourns does not recommend hand soldering the PEC09; keep it short and cool).
 
 ## Enclosure
@@ -204,7 +259,9 @@ engraved in the face that lies on the bed). M3 heat-set inserts, 4.0 mm OD:
 * side and bottom drive-bay holes and the four lid posts: 5.7 mm long inserts
 * the four PCB standoffs: 4 mm long inserts (the holes are blind)
 
-The encoder bushing goes through the bezel and is held by its nut; its small anti-rotation
+The drive-select jumpers are reached through the opening next to the power connector
+(column labels D0 D1 M0 M1 are engraved above it). The microSD socket is inside: remove the
+lid to change the card. The encoder bushing goes through the bezel and is held by its nut; its small anti-rotation
 lug fits a pocket inside the bezel (or clip it off). The OLED module slides into a pocket
 behind its window - secure it with a drop of hot glue. Hole positions follow SFF-8301 with
 M3 threads; some chassis use 6-32 UNC, so measure your bay.

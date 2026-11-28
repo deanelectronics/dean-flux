@@ -1,4 +1,4 @@
-# DeanFlux configuration. Copy to the root of the USB stick as DEANFLUX.CFG.
+# DeanFlux configuration. Copy to the root of the USB stick or SD card as DEANFLUX.CFG.
 # Lines are "key = value"; everything after '#' is ignored.
 # (A file named GOTEK.CFG with the same syntax is read if DEANFLUX.CFG is missing.)
 
@@ -9,9 +9,12 @@
 interface = pc
 
 # which select line the drive answers to
-#   s0 = pin 10, s1 = pin 12, s2 = pin 14, any = always selected
-#   PC with twisted cable: s1.  Amiga DF0 / Atari: s0
+#   s0 = pin 10, s1 = pin 12, s2 = pin 14, s3 = pin 6, any = always selected
+#   PC with twisted cable: s1.  Amiga DF0 / Atari: s0, Amiga DF1: s1
 select = s1
+
+# NOTE: when the drive-select jumpers (J7) set a machine, interface, select,
+# pin2 and pin34 below are ignored. write-protect and index-needs-motor apply.
 
 # override pin 2 / pin 34 (nc | chg | rdy)
 # pin2 = chg

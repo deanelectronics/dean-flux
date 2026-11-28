@@ -3,7 +3,24 @@
 All notable changes to DeanFlux. Hardware revisions and firmware versions are tracked
 separately. Nothing listed here has been verified on physical hardware yet.
 
-## Unreleased - firmware 0.3
+## Unreleased - DF1 Rev A (updated), firmware 0.4
+
+### Hardware
+- Drive-select jumpers J7 (2x4 right angle) at the rear edge, reachable through the rear
+  wall: machine (config file / PC / Shugart / Amiga) and drive DS0–DS3.
+- Bus pin 6 (DS3) wired through the spare LVC14 gate.
+- Internal microSD card: Molex 47219-2001 hinged socket, switched card power (AO3401A),
+  all six lines routed (SPI now, 4-bit SDIO possible later).
+- Debug UART test pads moved to GPIO24/25.
+
+### Firmware 0.4
+- Image sources: USB stick first, otherwise the SD card; both mounted as FatFs volumes.
+- SD card driver (SPI mode, SDSC/SDHC/SDXC, power-cycling, retry without card detect).
+- Menu: Eject disk, Browse SD card / USB stick, Copy to SD card (single image or all,
+  never overwriting), Info. Hold now opens the menu (eject is the first menu item).
+- Jumpers read at boot and every 0.5 s; select line DS3; Amiga drive ID (DD / HD).
+
+## Firmware 0.3
 
 - Optional PSRAM on U9 detected at boot: ID check, QPI setup (72 MHz at 144 MHz system
   clock), walking-address/data memory test. The result is shown on the display.

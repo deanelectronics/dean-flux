@@ -18,6 +18,7 @@
 #include <string.h>
 
 #include "board.h"
+#include "drive_logic.h"
 #include "floppy.pio.h"
 #include "hardware/clocks.h"
 #include "hardware/dma.h"
@@ -65,6 +66,7 @@ static const PIO pio = pio0;
 static uint sm_rd, sm_wr, off_rd, off_wr;
 static int ch_data, ch_ctrl, ch_wr;
 static spin_lock_t *lock;
+static amiga_drive_t amiga;             // Amiga motor latch + drive ID shift register
 static alarm_pool_t *pool;
 static volatile bool index_on;
 
@@ -112,9 +114,18 @@ static bool write_protected(void) { return cfg.write_protect || drive.file_ro; }
 static bool pin_func(pinfunc_t f) {
     switch (f) {
     case PINF_CHG: return drive.dskchg || !drive.inserted;
-    case PINF_RDY: return drive.inserted && drive.motor;
+    case PINF_RDY:
+        // Amiga: /RDY carries the drive ID while the motor is off
+        if (cfg.iface == IF_AMIGA) return amiga_rdy(&amiga, drive.inserted);
+        return drive.inserted && drive.motor;
     default: return false;
     }
+}
+
+// DD drive unless a 150 rpm HD image is inserted (seen by Kickstart as an HD drive)
+static uint32_t amiga_id(void) {
+    return drive.inserted && geo.layout == LAYOUT_AMIGA && geo.rev_us > 200000 ? AMIGA_ID_HD
+                                                                              : AMIGA_ID_DD;
 }
 
 static void apply_outputs(void) {
@@ -241,11 +252,16 @@ static void update_select(void) {
     case SEL_S0: sel = gpio_get(PIN_SEL0); break;
     case SEL_S1: sel = gpio_get(PIN_SEL1); break;
     case SEL_S2: sel = gpio_get(PIN_SEL2); break;
+    case SEL_S3: sel = gpio_get(PIN_SEL3); break;
     default: sel = true; break;
     }
     if (cfg.iface == IF_AMIGA) {
-        // Amiga drives latch the motor line on the falling edge of SELx
-        if (sel && !drive.selected) drive.motor = gpio_get(PIN_MOTOR);
+        // Amiga drives latch the motor line when SELx is asserted; the same
+        // edge clocks the drive ID out on /RDY while the motor is off
+        if (sel && !drive.selected) {
+            amiga_select(&amiga, gpio_get(PIN_MOTOR), amiga_id());
+            drive.motor = amiga.motor;
+        }
     } else {
         drive.motor = gpio_get(PIN_MOTOR);
     }
@@ -485,7 +501,7 @@ static void init_pins(void) {
         gpio_put(outs[i], 0);
         gpio_set_dir(outs[i], GPIO_OUT);
     }
-    const uint ins[] = {PIN_PIN2_IN, PIN_SEL0, PIN_SEL1, PIN_SEL2, PIN_MOTOR, PIN_DIR,
+    const uint ins[] = {PIN_PIN2_IN, PIN_SEL0, PIN_SEL1, PIN_SEL2, PIN_SEL3, PIN_MOTOR, PIN_DIR,
                         PIN_STEP, PIN_WDATA, PIN_WGATE, PIN_SIDE};
     for (unsigned i = 0; i < sizeof ins / sizeof ins[0]; i++) {
         gpio_init(ins[i]);
@@ -557,7 +573,7 @@ void floppy_core1_main(void) {
     cfg = drive.cfg;
     seen_cfg = drive.cfg_gen;
 
-    const uint irq_pins[] = {PIN_SEL0, PIN_SEL1, PIN_SEL2, PIN_MOTOR, PIN_SIDE, PIN_WGATE};
+    const uint irq_pins[] = {PIN_SEL0, PIN_SEL1, PIN_SEL2, PIN_SEL3, PIN_MOTOR, PIN_SIDE, PIN_WGATE};
     gpio_set_irq_enabled_with_callback(PIN_STEP, GPIO_IRQ_EDGE_RISE, true, gpio_cb);
     for (unsigned i = 0; i < sizeof irq_pins / sizeof irq_pins[0]; i++)
         gpio_set_irq_enabled(irq_pins[i], GPIO_IRQ_EDGE_RISE | GPIO_IRQ_EDGE_FALL, true);
