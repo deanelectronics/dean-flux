@@ -132,8 +132,10 @@ part("J5", "Connector_Generic:Conn_01x03", "SWD",
      "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Horizontal", "C492411",
      {1: "SWCLK", 2: "GND", 3: "SWDIO"}, "mcu")
 # Optional PSRAM (not assembled)
-part("U9", "Memory_RAM:APS6404L-3SQRx-SN", "APS6404L (DNP)",
-     "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", "C3040877",
+# AP Memory APS6404L-3SQN-SN: 64 Mbit (8 MB) QSPI PSRAM, 3.3 V, SOP-8 (C3028887).
+# Pin-compatible alternatives: APS6404L-3SQR-SN, Espressif ESP-PSRAM64H.
+part("U9", "Memory_RAM:APS6404L-3SQRx-SN", "APS6404L-3SQN-SN (DNP)",
+     "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", "C3028887",
      {1: "PSRAM_CS", 2: "QSPI_SD1", 3: "QSPI_SD2", 4: "GND", 5: "QSPI_SD0",
       6: "QSPI_SCLK", 7: "QSPI_SD3", 8: "+3V3"}, "mcu", dnp=True)
 R("R14", "10k", "+3V3", "PSRAM_CS", "mcu", dnp=True)

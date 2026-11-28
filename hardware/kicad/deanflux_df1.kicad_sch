@@ -19810,7 +19810,7 @@
 				)
 			)
 		)
-		(property "Value" "APS6404L (DNP)"
+		(property "Value" "APS6404L-3SQN-SN (DNP)"
 			(at 453.39 259.08 0)
 			(effects
 				(font
@@ -19836,7 +19836,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3040877"
+		(property "LCSC" "C3028887"
 			(at 453.39 242.57 0)
 			(hide yes)
 			(effects

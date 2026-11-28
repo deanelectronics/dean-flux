@@ -19783,7 +19783,7 @@
 				)
 			)
 		)
-		(property "Value" "APS6404L (DNP)"
+		(property "Value" "APS6404L-3SQN-SN (DNP)"
 			(at 0 3.4 0)
 			(layer "F.Fab")
 			(uuid "f0955a0a-ef1d-4638-a029-e4298886555b")
@@ -19828,7 +19828,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3040877"
+		(property "LCSC" "C3028887"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
