@@ -52,7 +52,13 @@ enc_lug = [2.8, 1.4];  enc_lug_off = 6.0;  enc_lug_depth = 1.3;
 
 // ---------------- rear openings
 idc_open = [mx(90.0), mx(37.5), pcb_z - 0.5, pcb_top + 10.5];   // x0,x1,z0,z1
-pwr_open = [mx(25.0), mx(11.0), pcb_z - 0.5, pcb_top + 8.0];
+pwr_open = [mx(23.8), mx(12.0), pcb_z - 0.5, pcb_top + 8.0];
+// drive-select jumpers J7: right-angle 2x4 header, pins (and the jumpers on
+// them) pass through this opening.  Columns at KiCad x 34.5 / 31.96 / 29.42 /
+// 26.88 = D0 / D1 / M0 / M1.
+jmp_cols = [34.5, 31.96, 29.42, 26.88];
+jmp_names = ["D0", "D1", "M0", "M1"];
+jmp_open = [mx(36.1), mx(25.3), pcb_top - 0.3, pcb_top + 6.2];
 
 corner_posts = [[5.5,5.5],[W-5.5,5.5],[5.5,L-5.5],[W-5.5,L-5.5]];
 post_d = 7.2;                     // fused into the walls, 0.7 mm clear of the full-width PCB
@@ -132,6 +138,15 @@ module front_cutouts() {
 module rear_cutouts() {
     translate([idc_open[0], L - wall - 1, idc_open[2]]) cube([idc_open[1] - idc_open[0], wall + 2, idc_open[3] - idc_open[2]]);
     translate([pwr_open[0], L - wall - 1, pwr_open[2]]) cube([pwr_open[1] - pwr_open[0], wall + 2, pwr_open[3] - pwr_open[2]]);
+    translate([jmp_open[0], L - wall - 1, jmp_open[2]]) cube([jmp_open[1] - jmp_open[0], wall + 2, jmp_open[3] - jmp_open[2]]);
+    // column labels above the jumper opening, engraved in the outer rear face
+    // (readable from behind the drive)
+    for (i = [0 : 3])
+        translate([mx(jmp_cols[i]), L - 0.6, jmp_open[3] + 0.8])   // 0.6 mm deep
+            rotate([90, 0, 180]) linear_extrude(0.61)
+                rotate(90)                                      // vertical: fits the 2.54 mm pitch
+                    text(jmp_names[i], size = 1.7, font = "DejaVu Sans:style=Bold",
+                         halign = "left", valign = "center");
 }
 
 module base() {

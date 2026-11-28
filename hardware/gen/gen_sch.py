@@ -50,10 +50,12 @@ BLOCKS = [  # name, origin x, y, width (sheet A1 841x594)
     ("ui", 20, 330, 260),
     ("mcu", 300, 30, 300),
     ("bus", 620, 30, 210),
+    ("sd", 300, 440, 300),
 ]
 TITLES = {"power": "Power: 5V in (Berg) + polyfuse/TVS, 3V3 LDO, status LED, 5V sense, test pads",
           "usb": "USB-A host port: VBUS switch + ESD",
-          "ui": "Front panel: OLED header (I2C) + PCB-mounted rotary encoder with RC filters",
+          "ui": "Front panel: OLED header, PCB-mounted rotary encoder, drive-select jumpers (rear)",
+          "sd": "microSD (hinged socket, SPI / 4-bit SDIO capable) with switched card power",
           "mcu": "RP2354B + core regulator, crystal, SWD, BOOTSEL, optional PSRAM",
           "bus": "34-pin floppy bus: 2.2k termination (JP1), LVC14 input buffers, BSS138K open-drain outputs"}
 
@@ -61,7 +63,7 @@ TITLES = {"power": "Power: 5V in (Berg) + polyfuse/TVS, 3V3 LDO, status LED, 5V 
 def main():
     lib_syms = {}
     body = []
-    pwr_flags = ["+5V_IN", "+5V", "GND", "+1V1", "VREG_AVDD"]
+    pwr_flags = ["+5V_IN", "+5V", "GND", "+1V1", "VREG_AVDD", "SD_VDD"]
 
     # group parts per block
     per_block = {b[0]: [] for b in BLOCKS}

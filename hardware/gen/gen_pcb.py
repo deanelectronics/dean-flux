@@ -99,11 +99,28 @@ P.update({"TP1": (31.0, 113.0, 0), "TP2": (34.0, 113.0, 0), "TP4": (37.0, 113.0,
           "TP9": (66.4, 96.0, 0), "TP10": (69.2, 96.0, 0),
           "TP11": (58.0, 86.0, 0), "TP12": (60.8, 86.0, 0), "TP13": (63.6, 86.0, 0),
           "JP1": (88.5, 125.0, 90)})
+
+# Drive-select jumpers J7: right-angle 2x4 at the rear edge between the power
+# connector and the bus header.  Rotated 270 deg the pins point to the rear;
+# the plastic body ends at the board edge and the pins pass through an
+# opening in the rear wall (enclosure.scad jmp_open).  Columns from x = J7_X
+# leftwards: D0, D1, M0, M1 (pin pairs 1-2, 3-4, 5-6, 7-8).
+J7_X, J7_Y = 34.5, 137.3
+JUMPER_LEGEND = ["M1M0  00 CFG", "01 PC  10 SHUGART", "11 AMIGA", "D1D0  DRIVE 0-3", "JUMPER = 1"]
+P["J7"] = (J7_X, J7_Y, 270)
+
+# microSD socket (hinged) in the free area right of the MCU, with its power
+# switch and pull-ups below it (towards the MCU pins GPIO26..32)
+P.update({"J8": (71.0, 44.0, 0),
+          "Q7": (81.5, 47.5, 0), "R50": (81.5, 50.6, 0), "R51": (81.5, 52.2, 0),
+          "C42": (85.0, 47.5, 90), "C43": (86.8, 47.5, 90),
+          "R52": (66.0, 53.5, 90), "R53": (67.4, 53.5, 90), "R54": (68.8, 53.5, 90),
+          "R55": (70.2, 53.5, 90), "R56": (71.6, 53.5, 90), "R57": (74.0, 53.5, 90)})
 # floppy bus: termination resistors right in front of J6 signal pins
 for i, (b, m) in enumerate(design.INPUTS):
     pin = {"PIN2": 2, "SEL0": 10, "SEL1": 12, "SEL2": 14, "MOTOR": 16, "DIR": 18,
-           "STEP": 20, "WDATA": 22, "WGATE": 24, "SIDE": 32}[b]
-    P["R%d" % (20 + i)] = (busx(pin), 127.0 if pin != 2 else 125.0, 90)
+           "STEP": 20, "WDATA": 22, "WGATE": 24, "SIDE": 32, "SEL3": 6}[b]
+    P[design.term_ref(i)] = (busx(pin), 127.0 if pin != 2 else 125.0, 90)
 for i, (m, b) in enumerate(design.OUTPUTS):
     pin = {"PIN2": 2, "INDEX": 8, "TRK00": 26, "WPT": 28, "RDATA": 30, "PIN34": 34}[b]
     yy = 121.5 if i % 2 else 117.5
@@ -398,6 +415,12 @@ def main():
     for x, lab in ((14.0, "5V"), (16.5, "G"), (19.0, "G"), (21.5, "NC")):
         add_silk(board, lab, x, 131.4, 0.8)
     add_silk(board, "TERM", 88.5, 121.9, 0.8)
+    for k, lab in enumerate(("D0", "D1", "M0", "M1")):          # jumper columns
+        add_silk(board, lab, J7_X - 2.54 * k, J7_Y - 2.4, 0.7)
+    add_silk(board, "DRIVE SELECT", J7_X - 3.81, J7_Y - 3.6, 0.7)
+    add_silk(board, "microSD", 61.8, 44.0, 0.8, angle=90)
+    for k, line in enumerate(JUMPER_LEGEND):                   # jumper = 1
+        add_silk(board, line, 27.6, 125.2 + 1.15 * k, 0.65, left=True)
     # test pads: show the signal name (vertical, above the pad) instead of TPn
     for ref, net in design.TESTPOINTS:
         fp = board.FindFootprintByReference(ref)

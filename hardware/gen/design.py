@@ -95,8 +95,17 @@ mcu = {
     # GPIO34..39 UI, GPIO40 ADC, GPIO47 PSRAM CS
     43: "OLED_SDA", 44: "OLED_SCL", 45: "ROT_A", 46: "ROT_B", 47: "ROT_SW",
     48: "LED_ACT", 49: "VSENSE", 58: "PSRAM_CS",
-    # GPIO20/21: UART1 TX/RX on test pads (debug console)
-    20: "DBG_TX", 21: "DBG_RX",
+    # GPIO2/3/20/21: drive-select jumpers J7 (D0, D1, M0, M1; jumper = 0 V)
+    79: "JMP_D0", 80: "JMP_D1", 20: "JMP_M0", 21: "JMP_M1",
+    # GPIO22: bus pin 6 (DS3) through the spare LVC14 gate
+    22: "M_SEL3",
+    # GPIO24/25: UART1 TX/RX on test pads (debug console)
+    25: "DBG_TX", 26: "DBG_RX",
+    # GPIO26..31: microSD.  SPI1 = CLK 26 / CMD(TX) 27 / DAT0(RX) 28, DAT3 = CS;
+    # DAT0..DAT3 consecutive (28..31) for a later 4-bit PIO SDIO driver.
+    27: "SD_CLK_M", 28: "SD_CMD", 36: "SD_DAT0", 37: "SD_DAT1", 38: "SD_DAT2", 39: "SD_DAT3",
+    # GPIO32: SD card power, active low (P-FET Q7)
+    40: "SD_PWR_N",
 }
 part("U1", "MCU_RaspberryPi:RP2354B", "RP2354B",
      "Package_DFN_QFN:QFN-80-1EP_10x10mm_P0.4mm_EP3.4x3.4mm_ThermalVias",
@@ -178,7 +187,7 @@ for k, (raw, out) in enumerate((("ENC_A", "ROT_A"), ("ENC_B", "ROT_B"), ("ENC_SW
     C("C%d" % (37 + k), "10nF", out, "GND", "ui")
 
 # ================================================================= FLOPPY BUS
-bus = {2: "FD_PIN2", 4: None, 6: None, 8: "FD_INDEX", 10: "FD_SEL0",
+bus = {2: "FD_PIN2", 4: None, 6: "FD_SEL3", 8: "FD_INDEX", 10: "FD_SEL0",
        12: "FD_SEL1", 14: "FD_SEL2", 16: "FD_MOTOR", 18: "FD_DIR",
        20: "FD_STEP", 22: "FD_WDATA", 24: "FD_WGATE", 26: "FD_TRK00",
        28: "FD_WPT", 30: "FD_RDATA", 32: "FD_SIDE", 34: "FD_PIN34"}
@@ -190,18 +199,22 @@ part("J6", "Connector_Generic:Conn_02x17_Odd_Even", "Floppy bus 34p",
 # Inputs: 1k termination to +5V, then SN74LVC14A (5V tolerant inputs, 3V3 out)
 INPUTS = [("PIN2", "PIN2_IN"), ("SEL0", "SEL0"), ("SEL1", "SEL1"), ("SEL2", "SEL2"),
           ("MOTOR", "MOTOR"), ("DIR", "DIR"), ("STEP", "STEP"), ("WDATA", "WDATA"),
-          ("WGATE", "WGATE"), ("SIDE", "SIDE")]
+          ("WGATE", "WGATE"), ("SIDE", "SIDE"), ("SEL3", "SEL3")]
 # 2.2k termination (lighter load on Amiga CIA outputs, still fine for PC
 # open-collector hosts).  JP1 (bridged by default) feeds all ten resistors;
 # cut it to run without termination, e.g. as second drive on a terminated bus.
 part("JP1", "Jumper:SolderJumper_2_Bridged", "TERM",
      "Jumper:SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm", "",
      {1: "+5V", 2: "TERM5V"}, "bus")
+def term_ref(i):
+    return "R%d" % (20 + i) if i < 10 else "R46"          # R30.. are taken by the outputs
+
+
 for i, (b, m) in enumerate(INPUTS):
-    R("R%d" % (20 + i), "2.2k", "TERM5V", "FD_" + b, "bus")
+    R(term_ref(i), "2.2k", "TERM5V", "FD_" + b, "bus")
 # 74HC14 gate pins: (in, out) per unit
 GATES = [(1, 2), (3, 4), (5, 6), (9, 8), (11, 10), (13, 12)]
-for u, chunk in (("U6", INPUTS[0:6]), ("U7", INPUTS[6:10])):
+for u, chunk in (("U6", INPUTS[0:6]), ("U7", INPUTS[6:11])):
     pm = {7: "GND", 14: "+3V3"}
     for g, (inp, outp) in enumerate(GATES):
         if g < len(chunk):
@@ -227,6 +240,35 @@ for i, (m, b) in enumerate(OUTPUTS):
          {1: "M_" + m, 2: "GND", 3: "FD_" + b}, "bus")
     R("R%d" % (30 + i), "4.7k", "M_" + m, "GND", "bus")
 
+
+# ================================================================= DRIVE SELECT JUMPERS
+# Right-angle 2x4 header at the rear edge; the pins reach through the rear
+# wall so jumpers can be set with the drive installed.  Each pair = GPIO
+# (internal pull-up) + GND; a jumper reads as 1.
+#   M1 M0: 00 = everything from DEANFLUX.CFG, 01 = PC, 10 = Shugart, 11 = Amiga
+#   D1 D0: drive DS0..DS3 (bus pins 10, 12, 14, 6)
+part("J7", "Connector_Generic:Conn_02x04_Odd_Even", "DRIVE SELECT",
+     "Connector_PinHeader_2.54mm:PinHeader_2x04_P2.54mm_Horizontal", "C492432",
+     {1: "JMP_D0", 2: "GND", 3: "JMP_D1", 4: "GND", 5: "JMP_M0", 6: "GND",
+      7: "JMP_M1", 8: "GND"}, "ui")
+
+# ================================================================= microSD
+# Internal image library: hinged (flip-top, latching) socket, card power
+# switched by a P-FET so a hung card can be power-cycled.  Pull-ups go to the
+# switched rail so an unpowered card is never back-fed.
+part("J8", "Connector:Micro_SD_Card", "microSD (hinged)",
+     "Connector_Card:microSD_HC_Molex_47219-2001", "C164170",
+     {1: "SD_DAT2", 2: "SD_DAT3", 3: "SD_CMD", 4: "SD_VDD", 5: "SD_CLK", 6: "GND",
+      7: "SD_DAT0", 8: "SD_DAT1", "SH": "GND"}, "sd")
+part("Q7", "Transistor_FET:AO3401A", "AO3401A", "Package_TO_SOT_SMD:SOT-23", "C15127",
+     {1: "SD_GATE", 2: "+3V3", 3: "SD_VDD"}, "sd")
+R("R50", "100k", "+3V3", "SD_GATE", "sd")          # card off during reset/boot
+R("R51", "1k", "SD_PWR_N", "SD_GATE", "sd")        # slows the turn-on edge
+C("C42", "10uF", "SD_VDD", "GND", "sd", "0805")
+C("C43", "100nF", "SD_VDD", "GND", "sd")
+for k, n in enumerate(("SD_CMD", "SD_DAT0", "SD_DAT1", "SD_DAT2", "SD_DAT3")):
+    R("R%d" % (52 + k), "10k", "SD_VDD", n, "sd")
+R("R57", "22R", "SD_CLK_M", "SD_CLK", "sd")         # clock series termination
 
 # ================================================================= TEST PADS
 TESTPOINTS = [("TP1", "+5V"), ("TP2", "+3V3"), ("TP3", "+1V1"), ("TP4", "GND"),
