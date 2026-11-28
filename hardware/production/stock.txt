@@ -1,0 +1,40 @@
+C45783     BASIC     stock=3360923   need=20    CL21A226MAQNNNE        C1,C4,C31,C32
+C1525      BASIC     stock=22560770  need=95    CL05B104KO5NNNC        C2,C5,C33,C10,C11,C12,C13,C14,C15,C16,C1
+C23733     BASIC     stock=1858838   need=15    CL05A475MP5NRNC        C21,C22,C23
+C19702     BASIC     stock=10061272  need=5     CL10A106KP8NNNC        C27
+C1548      BASIC     stock=1214691   need=10    0402CG150J500NT        C28,C29
+C15850     BASIC     stock=3710191   need=5     CL21A106KAYNNNE        C3
+C52923     BASIC     stock=7514754   need=5     CL05A105KA5NQNC        C30
+C15195     BASIC     stock=6322666   need=15    CL05B103KB5NNNC        C37,C38,C39
+C16133     BASIC     stock=533771    need=5     TAJB107K006RNJ         C40
+C15008     BASIC     stock=1464361   need=5     CL31A107MQHNNNE        C41
+C2925443   PREFERRED stock=95931     need=5     SMAJ5.0A               D1
+C2286      BASIC     stock=7858146   need=5     KT-0603R               D2
+C269134    EXTENDED  stock=404195    need=5     SMD1812B110TF/33       F1
+C590635    EXTENDED  stock=11609     need=5     171826-4               J1
+C2798029   EXTENDED  stock=3517      need=5     676430910              J2
+C492412    EXTENDED  stock=73577     need=5     PZ254R-11-04P          J3
+C492411    EXTENDED  stock=57391     need=5     PZ254R-11-03P          J5
+C79866     EXTENDED  stock=1339      need=5     2.54-2*17P弯简牛          J6
+C42411119  EXTENDED  stock=119       need=5     AOTA-B201610S3R3-101-T L1  <-- LOW STOCK
+C255592    EXTENDED  stock=59119     need=30    BSS138K                Q1,Q2,Q3,Q4,Q5,Q6
+C25105     BASIC     stock=1399949   need=5     0402WGF330JTCE         R1
+C11702     BASIC     stock=14385321  need=15    0402WGF1001TCE         R11,R2,R4
+C25741     BASIC     stock=9721665   need=10    0402WGF1003TCE         R12,R7
+C25792     BASIC     stock=5135462   need=5     0402WGF4702TCE         R13
+C25879     BASIC     stock=2038473   need=50    0402WGF2201TCE         R20,R21,R22,R23,R24,R25,R26,R27,R28,R29
+C25744     BASIC     stock=21489602  need=40    0402WGF1002TCE         R3,R8,R40,R41,R42,R43,R44,R45
+C25092     BASIC     stock=4043005   need=10    0402WGF220JTCE         R5,R6
+C25900     BASIC     stock=16063321  need=40    0402WGF4701TCE         R9,R10,R30,R31,R32,R33,R34,R35
+C318884    BASIC     stock=296384    need=5     TS-1187A-B-A-B         SW1
+C318884    BASIC     stock=296384    need=5     TS-1187A-B-A-B         SW2
+C22402590  EXTENDED  stock=73        need=5     PEC09-2320F-S0015      SW3  <-- LOW STOCK
+C39843328  EXTENDED  stock=1561      need=5     RP2354B                U1
+C6186      BASIC     stock=1139974   need=5     AMS1117-3.3            U2
+C110466    EXTENDED  stock=14896     need=5     AP2171WG-7             U4
+C2827654   EXTENDED  stock=206484    need=5     USBLC6-2SC6            U5
+C7663      EXTENDED  stock=147480    need=10    SN74LVC14APWR          U6,U7
+C20625731  EXTENDED  stock=10637     need=5     ABM8-272-T3            Y1
+
+Extended part types (JLC loading fee each): 14
+Problems: 2

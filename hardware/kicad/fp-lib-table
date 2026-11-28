@@ -1,0 +1,4 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "deanflux") (type "KiCad") (uri "${KIPRJMOD}/deanflux.pretty") (options "") (descr "Project footprints"))
+)

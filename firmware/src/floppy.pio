@@ -1,0 +1,41 @@
+; SPDX-License-Identifier: MIT
+; Copyright (c) 2026 Dean Electronics
+; ---------------------------------------------------------------------------
+; RDATA: shift out an MFM cell stream (MSB first) at 16 PIO cycles per cell.
+; A '1' cell produces a 7-cycle high pulse on the side-set pin (MCU high =
+; BSS138 on = bus pulled low).  Clock divider sets the cell rate:
+;   DD 2us/cell -> 8 MHz PIO clock,  HD 1us/cell -> 16 MHz.
+; If the TX FIFO runs dry the SM stalls on OUT with the pin low (no pulses).
+; ---------------------------------------------------------------------------
+.program rdata
+.side_set 1 opt
+.wrap_target
+top:
+    out x, 1        side 0 [1]   ; 2 cycles
+    jmp !x cell0                 ; 1
+    nop             side 1 [6]   ; 7   pulse
+    jmp top         side 0 [5]   ; 6   = 16
+cell0:
+    nop                    [6]   ; 7
+    nop                    [5]   ; 6   = 16
+.wrap
+
+; ---------------------------------------------------------------------------
+; WDATA: measure the time between rising edges of WDATA (after the inverting
+; buffer a write pulse is HIGH).  Runs at full system clock, 2 cycles per loop
+; iteration.  Pushes ~X; ticks between edges = 2*(pushed) + 3.
+; Enabled only while WGATE is asserted.
+; ---------------------------------------------------------------------------
+.program wdata
+.wrap_target
+    mov x, ~null
+hi:
+    jmp x-- hi2                  ; count while the pulse is high
+hi2:
+    jmp pin hi
+lo:
+    jmp pin edge                 ; rising edge = next flux transition
+    jmp x-- lo
+edge:
+    in x, 32                     ; autopush
+.wrap

@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+build/
+dist/
+*.lck
+~*.lck
+fp-info-cache
+*-backups/
+*.kicad_prl
+# internal planning documents (not part of the public repository)
+dean-flux.md
+gotek_clone_granskningsrapport.md
