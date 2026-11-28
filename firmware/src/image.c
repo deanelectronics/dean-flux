@@ -17,6 +17,7 @@
 
 #include "ff.h"
 #include "floppy.h"
+#include "formats.h"
 #include "pico/stdlib.h"
 
 #define FLUSH_DELAY_MS   300
@@ -119,6 +120,7 @@ void image_media_lost(void) {
 
 bool image_insert(const char *path) {
     if (!image_eject()) return false;
+    if (!format_usable(path)) return false;
     FILINFO fi;
     if (f_stat(path, &fi) != FR_OK) return false;
     geometry_t g;

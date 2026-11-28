@@ -20,7 +20,7 @@ limitation, **open** = deliberately left for later, **no change** = reviewed and
 | HW06 | USB A-to-A for BOOTSEL | fixed (docs) | instruction removed; SWD is the documented method. (AP2171 blocks reverse current, but firmware would enable VBUS) |
 | HW07 | 5 V paths / VBUS capacitance | fixed | +5V, +5V_IN, VBUS in a 0.8 mm "Supply" net class; 100 µF added on VBUS (144 µF nominal) |
 | HW08 | Berg connector / protection | partly | 1.1 A polyfuse ahead of the SMAJ5.0A (12 V on the 5 V pin trips F1 instead of feeding the board); pins labelled `5V G G NC` on the silkscreen. Footprint vs. a physical connector and cable still to be checked at bring-up |
-| HW09 | optional PSRAM footprint | no change | kept DNP by design decision; no firmware support yet |
+| HW09 | optional PSRAM footprint | fixed | kept DNP by design decision; part number corrected to the SOP-8 APS6404L-3SQN-SN (the LCSC number pointed to a USON-8 variant). Firmware 0.3 detects the chip at boot (ID + QPI setup + memory test) and gates advanced formats on it |
 | HW10 | DRC only on errors | fixed | `route.py` and `build_all.sh` run ERC/DRC with `--severity-all` and schematic parity: 0 violations. A custom rule allows single-spoke thermals on GND pour pads (every such pad also has a via to the GND plane) |
 | HW11 | QFN, footprints, production data | partly | README documents the JLC preview checks; J3 documented as a pin header; `74HC14` library symbol kept (pin-compatible, value/MPN say SN74LVC14APW). Physical assembly preview remains a manual step |
 | HW12 | test points, UART | fixed | 13 labelled test pads (supplies, VBUS, RDATA, WDATA, WGATE, STEP, INDEX, debug UART on GPIO20/21); +5 V shown on the OLED via VSENSE. The LED stays internal (the OLED shows activity) |

@@ -11,12 +11,14 @@
 #include "config.h"
 #include "ff.h"
 #include "floppy.h"
+#include "formats.h"
 #include "hardware/gpio.h"
 #include "hardware/sync.h"
 #include "health.h"
 #include "image.h"
 #include "oled.h"
 #include "pico/stdlib.h"
+#include "psram.h"
 #include "storage.h"
 
 #define MAX_FILES 200
@@ -57,12 +59,17 @@ static int enc_take(void) {                // whole detents since last call
 }
 
 // ------------------------------------------------------------------ file list
-static bool supported(const char *n) {
-    const char *e = strrchr(n, '.');
-    if (!e) return false;
-    e++;
-    return !strcasecmp(e, "adf") || !strcasecmp(e, "img") || !strcasecmp(e, "ima") ||
-           !strcasecmp(e, "st") || !strcasecmp(e, "dsk");
+static bool supported(const char *n) { return format_usable(n); }
+
+static const char *psram_msg(void) {
+    static char b[32];                       // the display shows the first 21 characters
+    switch (psram_state()) {
+    case PSRAM_OK:
+        snprintf(b, sizeof b, "PSRAM %uMB: adv. fmt", (unsigned)(psram_size() >> 20));
+        return b;
+    case PSRAM_FAILED: return "PSRAM TEST FAILED";
+    default: return "No PSRAM: basic fmt";
+    }
 }
 
 static int cmp(const void *a, const void *b) { return strcasecmp(a, b); }
@@ -112,7 +119,7 @@ static void draw(uint32_t now) {
         snprintf(l[2], sizeof l[2], "IF:%s SEL:%s 5V:%.2f", config_iface_name(drive.cfg.iface),
                  (const char *[]){"S0", "S1", "S2", "ANY"}[drive.cfg.select], (double)health_5v());
         snprintf(l[3], sizeof l[3], "%s", image_lost() ? "UNSAVED DATA LOST!"
-                 : health_watchdog_reset() ? "(watchdog reset)" : "");
+                 : health_watchdog_reset() ? "(watchdog reset)" : psram_msg());
     } else if (browsing && nfiles) {
         for (int r = 0; r < 3; r++) {
             int i = cursor - 1 + r;
@@ -157,6 +164,7 @@ void ui_init(void) {
     gpio_set_irq_enabled_with_callback(PIN_ROT_A, GPIO_IRQ_EDGE_RISE | GPIO_IRQ_EDGE_FALL, true, enc_isr);
     gpio_set_irq_enabled(PIN_ROT_B, GPIO_IRQ_EDGE_RISE | GPIO_IRQ_EDGE_FALL, true);
     oled_init();
+    flash_msg(psram_msg(), 3000);
 }
 
 static void do_eject(void) {

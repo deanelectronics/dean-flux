@@ -35,6 +35,8 @@ generators they come from, firmware, a 3D-printable enclosure and JLCPCB manufac
 * Formats: Amiga ADF (DD 880K, HD 1760K at 150 rpm), raw IBM-layout sector images
   `IMG/IMA/ST/DSK` (720K, 800K, 1.44M); reading, sector writes and track formatting
 * Interface profiles: IBM PC, Shugart, Amiga (select line, pin 2 and pin 34 configurable)
+* Optional 8 MB QSPI PSRAM (U9, not fitted by default): detected and memory-tested at boot;
+  advanced (flux/bitstream) image formats are only enabled when it is present
 * 3D-printable enclosure with SFF-8301 3.5" mounting holes and an engraved lid
 
 ## Repository layout
@@ -70,7 +72,7 @@ dean-flux/
 | USB host | Molex 67643 USB-A, AP2171 1 A switch, USBLC6-2SC6 ESD, 144 µF bulk | C2798029 |
 | Front panel | Bourns PEC09-2320F-S0015 encoder with switch (on the PCB), 1×4 OLED header | C22402590 |
 | Floppy bus | 2×17 right-angle box header | C79866 |
-| Optional | APS6404L PSRAM footprint, **not fitted** (QMI CS1 = GPIO47) | – |
+| Optional | APS6404L-3SQN-SN 8 MB PSRAM (SOP-8), **not fitted**; QMI CS1 = GPIO47; detected automatically | C3028887 |
 
 4-layer board, 82 × 141.5 mm, all parts on the top side. In1 is a solid GND plane, In2 a
 solid 3V3 plane; signals use the outer layers only. The core regulator, crystal and the USB
@@ -128,11 +130,30 @@ make -C build -j
 # -> build/deanflux.uf2, build/deanflux.elf
 ```
 
-Host tests (MFM layer, in-place sector patching, ID validation, PIO write timer model):
+Host tests (MFM layer, in-place sector patching, ID validation, PIO write timer model, and
+the PSRAM format gate):
 
 ```sh
 cc -O2 -Wall -Wextra -Ifirmware/src firmware/test/test_mfm.c firmware/src/mfm.c -o test_mfm && ./test_mfm
+cc -Wall -Ifirmware/src firmware/test/test_formats.c firmware/src/formats.c -o test_formats && ./test_formats
 ```
+
+### Optional PSRAM (U9)
+
+U9 is an SOP-8 footprint for an 8 MB QSPI PSRAM (APS6404L-3SQN-SN, or pin-compatible
+APS6404L-3SQR-SN / ESP-PSRAM64H), easy to solder by hand. At every boot the firmware reads
+the chip ID on QMI chip select 1, switches it to QPI mode, maps it at `0x11000000` and runs
+a walking-address and data-bit test. The result is shown on the display for 3 s and on the
+idle screen:
+
+| Display | Meaning |
+|---|---|
+| `PSRAM 8MB: adv. fmt` | chip found and tested; advanced formats enabled |
+| `No PSRAM: basic fmt` | nothing fitted (normal); sector-image formats only |
+| `PSRAM TEST FAILED` | a chip answered but failed the test (check soldering); treated as absent |
+
+The advanced formats themselves (HFE, SCP) are registered but not implemented yet, so today
+the gate only changes what the firmware reports.
 
 ### Flashing
 

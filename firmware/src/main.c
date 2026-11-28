@@ -13,6 +13,7 @@
 #include "image.h"
 #include "pico/multicore.h"
 #include "pico/stdlib.h"
+#include "psram.h"
 #include "storage.h"
 #include "ui.h"
 
@@ -47,6 +48,9 @@ float health_5v(void) {
 int main(void) {
     // 144 MHz: exact integer PIO dividers for 2 us (DD) and 1 us (HD) cells
     set_sys_clock_khz(144000, true);
+    // optional PSRAM on U9: probe before core 1 starts and before USB/UI;
+    // the result gates the advanced image formats (formats.c)
+    psram_init();
 
     floppy_init_shared();
     floppy_cfg_t c;

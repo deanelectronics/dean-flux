@@ -45,6 +45,7 @@ such as Amstrad/CPC DSK are not supported). Files larger than 4 MiB are rejected
   63 bytes)
 * USB sticks with a logical sector size other than 512 bytes
 * Firmware update from the USB stick (use SWD)
+* Advanced formats (HFE, SCP): gated on the optional PSRAM (U9) at boot, decoders not written
 
 ## Bus signals per interface
 

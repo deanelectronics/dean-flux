@@ -28,8 +28,10 @@ Work through the steps in order and note the results (and any rework) in an issu
 
 * SWD on J5 (SWCLK, GND, SWDIO). Check that `openocd -f interface/cmsis-dap.cfg -f target/rp2350.cfg`
   sees the chip, then flash `deanflux.elf`.
-* The OLED shows `DEANFLUX DF1 v0.2`, `Insert USB stick` and the +5 V reading.
+* The OLED shows `DEANFLUX DF1 v0.3`, `Insert USB stick` and the +5 V reading.
 * Debug UART: TX/RX test pads (GPIO20/21, UART1, 3.3 V). It is not enabled in v0.2.
+* The display shows `No PSRAM: basic fmt` (U9 not fitted) or `PSRAM 8MB: adv. fmt` (U9
+  fitted and tested). `PSRAM TEST FAILED` means U9 answered but failed the memory test.
 * Turn the encoder: the image list must move one entry per click. If it moves the wrong way,
   set `ENC_REVERSE 1` in `firmware/src/board.h`.
 

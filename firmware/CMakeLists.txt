@@ -21,6 +21,8 @@ add_executable(deanflux
     src/config.c
     src/oled.c
     src/ui.c
+    src/psram.c
+    src/formats.c
     lib/fatfs/ff.c
     lib/fatfs/ffunicode.c
     lib/fatfs/ffsystem.c
@@ -50,7 +52,7 @@ target_link_libraries(deanflux
 
 # core 1 runs the bus engine plus its IRQs/alarm callbacks: give it 4 KiB
 target_compile_definitions(deanflux PRIVATE PICO_CORE1_STACK_SIZE=0x1000
-    DEANFLUX_FW_VERSION="0.2")
+    DEANFLUX_FW_VERSION="0.3")
 
 # Real-time code must not stall on flash XIP cache misses
 pico_set_binary_type(deanflux copy_to_ram)

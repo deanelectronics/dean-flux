@@ -3,7 +3,15 @@
 All notable changes to DeanFlux. Hardware revisions and firmware versions are tracked
 separately. Nothing listed here has been verified on physical hardware yet.
 
-## Unreleased - DF1 Rev A, firmware 0.2 (2026-11-28)
+## Unreleased - firmware 0.3
+
+- Optional PSRAM on U9 detected at boot: ID check, QPI setup (72 MHz at 144 MHz system
+  clock), walking-address/data memory test. The result is shown on the display.
+- Image format registry with a feature gate: advanced formats (HFE, SCP; not implemented
+  yet) are only listed and accepted when the PSRAM passed its test.
+- U9 part number corrected to APS6404L-3SQN-SN (SOP-8, C3028887).
+
+## DF1 Rev A, firmware 0.2 (2026-11-28)
 
 First DeanFlux revision. It succeeds the internal "Gotek-clone" prototype, whose board was
 never manufactured. Details per review item: [docs/review-status.md](docs/review-status.md).
